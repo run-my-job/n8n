@@ -29,9 +29,9 @@ jobs:
             ${{ runner.os }}-pnpm-store-
 
       - name: Cache build artifacts
-        uses: puzl-cloud/github-actions-cache@v3.0.1
+        uses: puzl-cloud/github-actions-cache@v3
         with:
-          path: ./packages/**/dist
+          path: ./packages/*/dist
           key: ${{ github.sha }}-base:build
 
       - name: Setup corepack and pnpm
