@@ -20,6 +20,20 @@ jobs:
         with:
           node-version: 20.x
 
+      - name: Cache pnpm
+        uses: puzl-cloud/github-actions-cache@v3
+        with:
+          path: ${{ env.PNPM_STORE_PATH }}
+          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-store-
+
+      - name: Cache build artifacts
+        uses: puzl-cloud/github-actions-cache@v3
+        with:
+          path: ./packages/**/dist
+          key: ${{ github.sha }}-base:build
+
       - name: Setup corepack and pnpm
         run: |
           npm i -g corepack@0.31
@@ -35,20 +49,6 @@ jobs:
         shell: bash
         run: |
           echo "PNPM_STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
-
-      - name: Cache pnpm
-        uses: puzl-cloud/github-actions-cache@v3
-        with:
-          path: ${{ env.PNPM_STORE_PATH }}
-          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
-          restore-keys: |
-            ${{ runner.os }}-pnpm-store-
-
-      - name: Cache build artifacts
-        uses: puzl-cloud/github-actions-cache@v3
-        with:
-          path: ./packages/**/dist
-          key: ${{ github.sha }}-base:build
 
   unit-test:
     name: Unit tests
