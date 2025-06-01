@@ -25,7 +25,6 @@ jobs:
         with:
           path: |
             ~/.npm
-            .turbo/cache
             node_modules
           key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
           restore-keys: |
@@ -34,7 +33,9 @@ jobs:
       - name: Cache build artifacts
         uses: puzl-cloud/github-actions-cache@v3
         with:
-          path: ./packages/**/dist
+          path: |
+            .turbo/cache
+            ./packages/**/dist
           key: ${{ github.sha }}-base:build
 
       - name: Setup corepack and pnpm
