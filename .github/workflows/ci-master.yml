@@ -20,10 +20,18 @@ jobs:
         with:
           node-version: 20.x
 
+      - name: Get pnpm store directory
+        shell: bash
+        run: |
+          echo "PNPM_STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
+
       - name: Cache pnpm
         uses: puzl-cloud/github-actions-cache@v3
         with:
-          path: ${{ env.PNPM_STORE_PATH }}
+          path: |
+            ${{ env.PNPM_STORE_PATH }}
+            ~/.npm
+            node_modules
           key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
           restore-keys: |
             ${{ runner.os }}-pnpm-store-
@@ -44,11 +52,6 @@ jobs:
 
       - name: Build
         run: pnpm build
-
-      - name: Get pnpm store directory
-        shell: bash
-        run: |
-          echo "PNPM_STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
 
   unit-test:
     name: Unit tests
@@ -88,4 +91,3 @@ jobs:
           channel: '#alerts-build'
           webhook-url: ${{ secrets.SLACK_WEBHOOK_URL }}
           message: Master branch (build or test or lint) failed (${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
-
