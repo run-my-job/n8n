@@ -24,7 +24,6 @@ jobs:
         uses: puzl-cloud/github-actions-cache@v3
         with:
           path: |
-            ${{ env.PNPM_STORE_PATH }}
             ~/.npm
             node_modules
           key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
@@ -41,11 +40,6 @@ jobs:
         run: |
           npm i -g corepack@0.31
           corepack enable
-
-      - name: Get pnpm store directory
-        shell: bash
-        run: |
-          echo "PNPM_STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
