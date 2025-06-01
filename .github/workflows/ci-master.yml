@@ -34,7 +34,7 @@ jobs:
         uses: puzl-cloud/github-actions-cache@v3
         with:
           path: |
-            .turbo/cache
+            .turbo
             ./packages/**/dist
           key: ${{ github.sha }}-base:build
 
