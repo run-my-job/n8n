@@ -24,6 +24,7 @@ jobs:
         uses: puzl-cloud/github-actions-cache@v3
         with:
           path: |
+            .turbo
             ~/.npm
             node_modules
           key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
@@ -34,7 +35,6 @@ jobs:
         uses: puzl-cloud/github-actions-cache@v3
         with:
           path: |
-            .turbo
             ./packages/**/dist
           key: ${{ github.sha }}-base:build
 
@@ -45,9 +45,6 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-
-      - name: sleep
-        run: sleep 3600
 
       - name: Build
         run: pnpm build
