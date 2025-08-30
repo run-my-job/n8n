@@ -11,7 +11,7 @@ on:
 
 jobs:
   check-pr-title:
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Check out branch
@@ -31,6 +31,7 @@ jobs:
 
       - name: Validate PR title
         id: validate_pr_title
-        uses: n8n-io/validate-n8n-pull-request-title@c97ff722ac14ee0bda73766473bba764445db805 # v2.2.0
+        uses: 
+          n8n-io/validate-n8n-pull-request-title@c97ff722ac14ee0bda73766473bba764445db805     # v2.2.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

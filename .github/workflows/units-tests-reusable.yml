@@ -38,7 +38,7 @@ on:
 jobs:
   unit-test:
     name: Unit tests
-    runs-on: blacksmith-4vcpu-ubuntu-2204
+    runs-on: puzl-ubuntu-latest
     env:
       TURBO_FORCE: ${{ inputs.ignoreTurboCache }}
       COVERAGE_ENABLED: ${{ inputs.collectCoverage }}
@@ -48,14 +48,16 @@ jobs:
           ref: ${{ inputs.ref }}
 
       - name: Setup Environment and Build Project
-        uses: n8n-io/n8n/.github/actions/setup-and-build@7e870b8f7f5a39bb8bf82d1f42b6d44febc0082c # v1.100.1
+        uses: 
+          n8n-io/n8n/.github/actions/setup-and-build@7e870b8f7f5a39bb8bf82d1f42b6d44febc0082c     # v1.100.1
         with:
           node-version: ${{ inputs.nodeVersion }}
           skip-build: ${{ inputs.cacheKey != '' }}
 
       - name: Restore cached build artifacts only
         if: ${{ inputs.cacheKey != '' }}
-        uses: useblacksmith/cache/restore@c5fe29eb0efdf1cf4186b9f7fcbbcbc0cf025662 # v5.0.2
+        uses: 
+          useblacksmith/cache/restore@c5fe29eb0efdf1cf4186b9f7fcbbcbc0cf025662     # v5.0.2
         with:
           path: ./packages/**/dist
           key: ${{ inputs.cacheKey }}
@@ -73,7 +75,8 @@ jobs:
 
       - name: Upload test results to Codecov
         if: ${{ !cancelled() }}
-        uses: codecov/test-results-action@47f89e9acb64b76debcd5ea40642d25a4adced9f # v1.1.1
+        uses: 
+          codecov/test-results-action@47f89e9acb64b76debcd5ea40642d25a4adced9f     # v1.1.1
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
 

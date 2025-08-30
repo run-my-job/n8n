@@ -3,18 +3,19 @@ name: Chromatic
 on:
   schedule:
     - cron: '0 0 * * *'
-  workflow_dispatch:
+  workflow_dispatch: null
   pull_request_review:
     types: [submitted]
 
 concurrency:
-  group: chromatic-${{ github.event.pull_request.number || github.ref }}-${{github.event.review.state}}
+  group: chromatic-${{ github.event.pull_request.number || github.ref 
+    }}-${{github.event.review.state}}
   cancel-in-progress: true
 
 jobs:
   get-metadata:
     name: Get Metadata
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     if: github.event.review.state == 'approved'
     steps:
       - name: Check out current commit
@@ -34,8 +35,10 @@ jobs:
               - .github/workflows/chromatic.yml
 
     outputs:
-      design_system_files_changed: ${{ steps.changed.outputs.design_system == 'true' }}
-      is_community_pr: ${{ contains(github.event.pull_request.labels.*.name, 'community') }}
+      design_system_files_changed: ${{ steps.changed.outputs.design_system == 
+        'true' }}
+      is_community_pr: ${{ contains(github.event.pull_request.labels.*.name, 
+        'community') }}
       is_pr_target_master: ${{ github.event.pull_request.base.ref == 'master' }}
       is_dispatch: ${{ github.event_name == 'workflow_dispatch' }}
       is_pr_approved: ${{ github.event.review.state == 'approved' }}
@@ -50,7 +53,7 @@ jobs:
        needs.get-metadata.outputs.is_pr_target_master == 'true' &&
        needs.get-metadata.outputs.is_pr_approved == 'true'
       )
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     steps:
       - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
         with:
@@ -78,8 +81,10 @@ jobs:
           exitZeroOnChanges: false
 
       - name: Success comment
-        if: steps.chromatic_tests.outcome == 'success' && github.ref != 'refs/heads/master'
-        uses: peter-evans/create-or-update-comment@71345be0265236311c031f5c7866368bd1eff043 # v4.0.0
+        if: steps.chromatic_tests.outcome == 'success' && github.ref != 
+          'refs/heads/master'
+        uses: 
+          peter-evans/create-or-update-comment@71345be0265236311c031f5c7866368bd1eff043     # v4.0.0
         with:
           issue-number: ${{ github.event.pull_request.number }}
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -88,8 +93,10 @@ jobs:
             :white_check_mark: No visual regressions found.
 
       - name: Fail comment
-        if: steps.chromatic_tests.outcome != 'success' && github.ref != 'refs/heads/master'
-        uses: peter-evans/create-or-update-comment@71345be0265236311c031f5c7866368bd1eff043 # v4.0.0
+        if: steps.chromatic_tests.outcome != 'success' && github.ref != 
+          'refs/heads/master'
+        uses: 
+          peter-evans/create-or-update-comment@71345be0265236311c031f5c7866368bd1eff043     # v4.0.0
         with:
           issue-number: ${{ github.event.pull_request.number }}
           token: ${{ secrets.GITHUB_TOKEN }}

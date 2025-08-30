@@ -1,13 +1,9 @@
 name: Test Master
 
-on:
-  push:
-    branches:
-      - master
-
+on: push
 jobs:
   install-and-build:
-    runs-on: blacksmith-2vcpu-ubuntu-2204
+    runs-on: puzl-ubuntu-latest
     env:
       NODE_OPTIONS: '--max-old-space-size=4096'
 
@@ -29,7 +25,8 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Setup build cache
-        uses: useblacksmith/caching-for-turbo@bafb57e7ebdbf1185762286ec94d24648cd3938a # v1
+        uses: 
+          useblacksmith/caching-for-turbo@bafb57e7ebdbf1185762286ec94d24648cd3938a     # v1
 
       - name: Build
         run: pnpm build
@@ -67,7 +64,7 @@ jobs:
 
   notify-on-failure:
     name: Notify Slack on failure
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     needs: [unit-test, lint]
     steps:
       - name: Notify Slack on failure
@@ -77,4 +74,6 @@ jobs:
           status: ${{ job.status }}
           channel: '#alerts-build'
           webhook-url: ${{ secrets.SLACK_WEBHOOK_URL }}
-          message: Master branch (build or test or lint) failed (${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
+          message: Master branch (build or test or lint) failed (${{ 
+            github.server_url }}/${{ github.repository }}/actions/runs/${{ 
+            github.run_id }})

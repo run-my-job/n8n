@@ -5,7 +5,8 @@ on:
     types: [submitted]
 
 concurrency:
-  group: e2e-${{ github.event.pull_request.number || github.ref }}-${{github.event.review.state}}
+  group: e2e-${{ github.event.pull_request.number || github.ref 
+    }}-${{github.event.review.state}}
   cancel-in-progress: true
 
 jobs:
@@ -29,7 +30,7 @@ jobs:
 
   post-e2e-tests:
     name: E2E - Checks
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     needs: [eligibility_check, run-e2e-tests]
     if: always() && needs.eligibility_check.result != 'skipped'
     steps:
@@ -63,8 +64,10 @@ jobs:
           echo "job_outcome=$JOB_OUTCOME" >> $GITHUB_OUTPUT
 
       - name: Create or Update PR Comment
-        if: steps.determine_outcome.outputs.should_post_comment == 'true' && needs.eligibility_check.outputs.should_run == 'true'
-        uses: peter-evans/create-or-update-comment@71345be0265236311c031f5c7866368bd1eff043
+        if: steps.determine_outcome.outputs.should_post_comment == 'true' && 
+          needs.eligibility_check.outputs.should_run == 'true'
+        uses: 
+          peter-evans/create-or-update-comment@71345be0265236311c031f5c7866368bd1eff043
         with:
           issue-number: ${{ github.event.pull_request.number }}
           body: ${{ steps.determine_outcome.outputs.comment_body }}

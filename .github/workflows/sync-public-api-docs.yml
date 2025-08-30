@@ -1,25 +1,10 @@
 name: Sync Public API Schema to Docs Repo
 
-on:
-  # Triggers for the master branch if relevant Public API files have changed
-  push:
-    branches:
-      - master
-    paths:
-      # Trigger if:
-      # - any of the public API files change
-      - 'packages/cli/src/public-api/**/*.{css,yaml,yml}'
-      # - the build script or dependencies change
-      - 'packages/cli/package.json'
-      # - any main dependencies change
-      - 'pnpm-lock.yaml'
-
-  # Allow manual trigger
-  workflow_dispatch:
+on: push
 
 jobs:
   sync-public-api:
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     permissions:
       contents: read
 
@@ -58,7 +43,8 @@ jobs:
       - name: Generate GitHub App Token
         if: steps.verify_file.outputs.file_exists == 'true'
         id: generate_token
-        uses: actions/create-github-app-token@df432ceedc7162793a195dd1713ff69aefc7379e # v2.0.6
+        uses: 
+          actions/create-github-app-token@df432ceedc7162793a195dd1713ff69aefc7379e     # v2.0.6
         with:
           app-id: ${{ secrets.N8N_ASSISTANT_APP_ID }}
           private-key: ${{ secrets.N8N_ASSISTANT_PRIVATE_KEY }}
@@ -86,14 +72,16 @@ jobs:
         if: steps.verify_file.outputs.file_exists == 'true'
 
         # Pin v7.0.8
-        uses: peter-evans/create-pull-request@271a8d0340265f705b14b6d32b9829c1cb33d45e
+        uses: 
+          peter-evans/create-pull-request@271a8d0340265f705b14b6d32b9829c1cb33d45e
         with:
           token: ${{ steps.generate_token.outputs.token }}
 
           path: public-docs
           commit-message: 'feat(public-api): Update Public API schema'
           committer: GitHub <noreply@github.com>
-          author: ${{ github.actor }} <${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com>
+          author: ${{ github.actor }} <${{ github.actor_id }}+${{ github.actor 
+            }}@users.noreply.github.com>
           signoff: false
 
           # Create a single branch for multiple PRs

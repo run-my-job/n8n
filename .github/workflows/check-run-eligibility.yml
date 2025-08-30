@@ -37,7 +37,8 @@ on:
             - '!packages/@n8n/benchmark/**'
             - '!**/*.md'
       excluded_source_branch_patterns:
-        description: "Newline-separated list of glob patterns for source branches to EXCLUDE."
+        description: "Newline-separated list of glob patterns for source branches
+          to EXCLUDE."
         required: false
         type: string
         default: |
@@ -51,7 +52,7 @@ on:
 
 jobs:
   evaluate_conditions:
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     outputs:
       run_decision: ${{ steps.evaluate.outputs.should_run }}
     steps:
@@ -75,7 +76,7 @@ jobs:
           FILES_CHANGED: ${{ steps.changed.outputs.not_ignored == 'true' }}
           HEAD_REF: ${{ github.event.pull_request.head.ref }}
           EXCLUDED_PATTERNS: ${{ inputs.excluded_source_branch_patterns }}
-        run: |
+        run: |-
           if [[ "$IS_FORK" == "true" ]]; then
             is_community="true"
           else

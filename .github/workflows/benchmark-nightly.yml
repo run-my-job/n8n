@@ -37,7 +37,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     environment: benchmarking
 
     steps:
@@ -77,8 +77,10 @@ jobs:
 
       - name: Run the benchmark
         env:
-          BENCHMARK_RESULT_WEBHOOK_URL: ${{ secrets.BENCHMARK_RESULT_WEBHOOK_URL }}
-          BENCHMARK_RESULT_WEBHOOK_AUTH_HEADER: ${{ secrets.BENCHMARK_RESULT_WEBHOOK_AUTH_HEADER }}
+          BENCHMARK_RESULT_WEBHOOK_URL: ${{ secrets.BENCHMARK_RESULT_WEBHOOK_URL
+            }}
+          BENCHMARK_RESULT_WEBHOOK_AUTH_HEADER: ${{ 
+            secrets.BENCHMARK_RESULT_WEBHOOK_AUTH_HEADER }}
           N8N_LICENSE_CERT: ${{ secrets.N8N_BENCHMARK_LICENSE_CERT }}
         run: |
           pnpm benchmark-in-cloud \

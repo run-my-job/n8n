@@ -53,7 +53,7 @@ on:
 jobs:
   determine-build-context:
     name: Determine Build Context
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     outputs:
       release_type: ${{ steps.context.outputs.release_type }}
       n8n_version: ${{ steps.context.outputs.n8n_version }}
@@ -153,13 +153,15 @@ jobs:
   build-and-push-docker:
     name: Build App, then Build and Push Docker Image (${{ matrix.platform }})
     needs: determine-build-context
-    runs-on: ${{ matrix.runner }}
+    runs-on: puzl-ubuntu-latest
     timeout-minutes: 15
     strategy:
-      matrix: ${{ fromJSON(needs.determine-build-context.outputs.build_matrix) }}
+      matrix: ${{ fromJSON(needs.determine-build-context.outputs.build_matrix) 
+        }}
     outputs:
       image_ref: ${{ steps.determine-tags.outputs.primary_ghcr_manifest_tag }}
-      primary_ghcr_manifest_tag: ${{ steps.determine-tags.outputs.primary_ghcr_manifest_tag }}
+      primary_ghcr_manifest_tag: ${{ 
+        steps.determine-tags.outputs.primary_ghcr_manifest_tag }}
     steps:
       - name: Checkout code
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -181,7 +183,8 @@ jobs:
         shell: bash
 
       - name: Configure Turborepo Cache
-        uses: useblacksmith/caching-for-turbo@bafb57e7ebdbf1185762286ec94d24648cd3938a # v1
+        uses: 
+          useblacksmith/caching-for-turbo@bafb57e7ebdbf1185762286ec94d24648cd3938a     # v1
 
       - name: Build n8n for Docker
         run: pnpm build:n8n
@@ -265,7 +268,8 @@ jobs:
           fi
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@b5ca514318bd6ebac0fb2aedd5d36ec1b5c232a2 # v3.10.0
+        uses: 
+          docker/setup-buildx-action@b5ca514318bd6ebac0fb2aedd5d36ec1b5c232a2     # v3.10.0
 
       - name: Login to GitHub Container Registry
         if: needs.determine-build-context.outputs.push_enabled == 'true'
@@ -276,14 +280,16 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Login to DockerHub
-        if: needs.determine-build-context.outputs.push_enabled == 'true' && steps.determine-tags.outputs.dockerhub_platform_tag != ''
+        if: needs.determine-build-context.outputs.push_enabled == 'true' && 
+          steps.determine-tags.outputs.dockerhub_platform_tag != ''
         uses: docker/login-action@74a5d142397b4f367a81961eba4e8cd7edddf772 # v3.4.0
         with:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
 
       - name: Build and push Docker image
-        uses: useblacksmith/build-push-action@6fe3b1c3665ca911656e8249f6195103b7dc9782 # v1.2
+        uses: 
+          useblacksmith/build-push-action@6fe3b1c3665ca911656e8249f6195103b7dc9782     # v1.2
         with:
           context: .
           file: ./docker/images/n8n/Dockerfile
@@ -293,19 +299,21 @@ jobs:
             N8N_RELEASE_TYPE=${{ needs.determine-build-context.outputs.release_type }}
           platforms: ${{ matrix.docker_platform }}
           provenance: false
-          push: ${{ needs.determine-build-context.outputs.push_enabled == 'true' }}
+          push: ${{ needs.determine-build-context.outputs.push_enabled == 'true'
+            }}
           tags: ${{ steps.determine-tags.outputs.tags }}
 
   create_multi_arch_manifest:
     name: Create Multi-Arch Manifest
     needs: [determine-build-context, build-and-push-docker]
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     if: |
       needs.build-and-push-docker.result == 'success' &&
       needs.determine-build-context.outputs.push_enabled == 'true'
     steps:
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@e468171a9de216ec08956ac3ada2f0791b6bd435 # v3.11.1
+        uses: 
+          docker/setup-buildx-action@e468171a9de216ec08956ac3ada2f0791b6bd435     # v3.11.1
 
       - name: Login to GitHub Container Registry
         uses: docker/login-action@74a5d142397b4f367a81961eba4e8cd7edddf772 # v3.4.0
@@ -386,13 +394,15 @@ jobs:
   call-success-url:
     name: Call Success URL
     needs: [create_multi_arch_manifest]
-    runs-on: ubuntu-latest
-    if: needs.create_multi_arch_manifest.result == 'success' || needs.create_multi_arch_manifest.result == 'skipped'
+    runs-on: puzl-ubuntu-latest
+    if: needs.create_multi_arch_manifest.result == 'success' || 
+      needs.create_multi_arch_manifest.result == 'skipped'
     steps:
       - name: Call Success URL
         env:
           SUCCESS_URL: ${{ github.event.inputs.success_url }}
-        if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.success_url != '' }}
+        if: ${{ github.event_name == 'workflow_dispatch' && 
+          github.event.inputs.success_url != '' }}
         run: |
           echo "Calling success URL: ${{ env.SUCCESS_URL }}"
           curl -v "${{ env.SUCCESS_URL }}" || echo "Failed to call success URL"

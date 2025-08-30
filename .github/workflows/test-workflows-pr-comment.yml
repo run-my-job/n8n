@@ -11,10 +11,12 @@ permissions:
 jobs:
   handle_comment_command:
     name: Handle /test-workflows Command
-    if: github.event.issue.pull_request && startsWith(github.event.comment.body, '/test-workflows')
-    runs-on: ubuntu-latest
+    if: github.event.issue.pull_request && startsWith(github.event.comment.body,
+      '/test-workflows')
+    runs-on: puzl-ubuntu-latest
     outputs:
-      permission_granted: ${{ steps.pr_check_and_details.outputs.permission_granted }}
+      permission_granted: ${{ 
+        steps.pr_check_and_details.outputs.permission_granted }}
       git_ref: ${{ steps.pr_check_and_details.outputs.head_sha }}
       pr_number: ${{ steps.pr_check_and_details.outputs.pr_number_string }}
 

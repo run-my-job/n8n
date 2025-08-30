@@ -3,7 +3,7 @@ name: Destroy Benchmark Env
 on:
   schedule:
     - cron: '0 5 * * *'
-  workflow_dispatch:
+  workflow_dispatch: null
 
 permissions:
   id-token: write
@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     environment: benchmarking
 
     steps:

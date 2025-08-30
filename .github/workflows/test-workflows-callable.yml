@@ -31,7 +31,7 @@ on:
 jobs:
   build_and_test:
     name: Install, Build, and Test Workflows
-    runs-on: blacksmith-2vcpu-ubuntu-2204
+    runs-on: puzl-ubuntu-latest
     timeout-minutes: 10
     env:
       N8N_ENCRYPTION_KEY: ${{ secrets.ENCRYPTION_KEY }}
@@ -43,7 +43,8 @@ jobs:
           ref: ${{ inputs.git_ref }}
 
       - name: Setup Environment and Build Project
-        uses: n8n-io/n8n/.github/actions/setup-and-build@7e870b8f7f5a39bb8bf82d1f42b6d44febc0082c # v1.100.1
+        uses: 
+          n8n-io/n8n/.github/actions/setup-and-build@7e870b8f7f5a39bb8bf82d1f42b6d44febc0082c     # v1.100.1
         with:
           node-version: '22.x'
           cache-suffix: 'workflow-test'
@@ -58,10 +59,12 @@ jobs:
           sudo rm -rf /var/lib/apt/lists/*
 
       - name: Import credentials
-        run: ./packages/cli/bin/n8n import:credentials --input=test-workflows/credentials.json
+        run: ./packages/cli/bin/n8n import:credentials 
+          --input=test-workflows/credentials.json
 
       - name: Import workflows
-        run: ./packages/cli/bin/n8n import:workflow --separate --input=test-workflows/workflows
+        run: ./packages/cli/bin/n8n import:workflow --separate 
+          --input=test-workflows/workflows
 
       - name: Copy static assets
         run: |
@@ -72,7 +75,10 @@ jobs:
 
       - name: Run tests
         id: tests
-        run: ./packages/cli/bin/n8n executeBatch --shallow --skipList=test-workflows/skipList.json --githubWorkflow --shortOutput --output=test-results.json --concurrency=16 --compare=test-workflows/snapshots
+        run: ./packages/cli/bin/n8n executeBatch --shallow 
+          --skipList=test-workflows/skipList.json --githubWorkflow --shortOutput
+          --output=test-results.json --concurrency=16 
+          --compare=test-workflows/snapshots
         continue-on-error: true
         env:
           SKIP_STATISTICS_EVENTS: 'true'
@@ -103,7 +109,8 @@ jobs:
           GH_REF_TESTED: ${{ inputs.git_ref }}
           GH_EVENT_NAME: ${{ github.event_name }}
           GH_PR_NUMBER_INPUT: ${{ inputs.pr_number }}
-          GH_WORKFLOW_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          GH_WORKFLOW_RUN_URL: ${{ github.server_url }}/${{ github.repository 
+            }}/actions/runs/${{ github.run_id }}
           GH_ACTOR: ${{ github.actor }}
         run: |
           echo "Attempting to send test results to webhook..."

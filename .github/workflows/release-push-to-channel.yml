@@ -20,7 +20,7 @@ on:
 jobs:
   validate-inputs:
     name: Validate Inputs
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     outputs:
       version: ${{ steps.check_version.outputs.version }}
       release_channel: ${{ github.event.inputs.release-channel }}
@@ -43,7 +43,7 @@ jobs:
 
   release-to-npm:
     name: Release to NPM
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     needs: validate-inputs
     timeout-minutes: 5
     steps:
@@ -51,7 +51,8 @@ jobs:
         with:
           node-version: 22.x
 
-      - run: echo "//registry.npmjs.org/:_authToken=${{ secrets.NPM_TOKEN }}" > ~/.npmrc
+      - run: echo "//registry.npmjs.org/:_authToken=${{ secrets.NPM_TOKEN }}" > 
+          ~/.npmrc
 
       - name: Add beta/next tags to NPM
         if: needs.validate-inputs.outputs.release_channel == 'beta'
@@ -67,7 +68,7 @@ jobs:
 
   release-to-docker-hub:
     name: Release to DockerHub
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     needs: validate-inputs
     timeout-minutes: 5
     steps:
@@ -90,7 +91,7 @@ jobs:
 
   release-to-github-container-registry:
     name: Release to GitHub Container Registry
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     needs: validate-inputs
     timeout-minutes: 5
     steps:
@@ -114,8 +115,10 @@ jobs:
 
   update-docs:
     name: Update latest and next in the docs
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     needs: [validate-inputs, release-to-npm, release-to-docker-hub]
     steps:
       - continue-on-error: true
-        run: curl -u docsWorkflows:${{ secrets.N8N_WEBHOOK_DOCS_PASSWORD }} --request GET 'https://internal.users.n8n.cloud/webhook/update-latest-next'
+        run: curl -u docsWorkflows:${{ secrets.N8N_WEBHOOK_DOCS_PASSWORD }} 
+          --request GET 
+          'https://internal.users.n8n.cloud/webhook/update-latest-next'

@@ -3,7 +3,7 @@ name: Test Postgres and MySQL schemas
 on:
   schedule:
     - cron: '0 0 * * *'
-  workflow_dispatch:
+  workflow_dispatch: null
   pull_request:
     paths:
       - packages/cli/src/databases/**
@@ -24,8 +24,9 @@ concurrency:
 jobs:
   build:
     name: Install & Build
-    runs-on: ubuntu-latest
-    if: github.event_name != 'pull_request_review' || startsWith(github.event.pull_request.base.ref, 'release/')
+    runs-on: puzl-ubuntu-latest
+    if: github.event_name != 'pull_request_review' || 
+      startsWith(github.event.pull_request.base.ref, 'release/')
     steps:
       - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
 
@@ -54,7 +55,7 @@ jobs:
 
   sqlite-pooled:
     name: SQLite Pooled
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     needs: build
     timeout-minutes: 20
     env:
@@ -89,7 +90,7 @@ jobs:
 
   mariadb:
     name: MariaDB
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     needs: build
     timeout-minutes: 20
     env:
@@ -130,7 +131,7 @@ jobs:
 
   mysql:
     name: MySQL (${{ matrix.service-name }})
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     needs: build
     timeout-minutes: 20
     strategy:
@@ -174,7 +175,7 @@ jobs:
 
   postgres:
     name: Postgres
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     needs: build
     timeout-minutes: 20
     env:
@@ -216,7 +217,7 @@ jobs:
 
   notify-on-failure:
     name: Notify Slack on failure
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     needs: [mariadb, postgres, mysql]
     steps:
       - name: Notify Slack on failure
@@ -226,4 +227,6 @@ jobs:
           status: ${{ job.status }}
           channel: '#alerts-build'
           webhook-url: ${{ secrets.SLACK_WEBHOOK_URL }}
-          message: Postgres, MariaDB or MySQL tests failed (${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
+          message: Postgres, MariaDB or MySQL tests failed (${{ 
+            github.server_url }}/${{ github.repository }}/actions/runs/${{ 
+            github.run_id }})
